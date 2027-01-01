@@ -1,0 +1,290 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NavaFX Bot - Trading & Wallet</title>
+    <meta name="theme-color" content="#0b8a64">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .auth-hidden { display: none !important; }
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.03); opacity: 0.9; }
+        }
+        .bot-pulse { animation: softPulse 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 sm:p-4">
+
+    <div class="w-full max-w-md bg-white sm:rounded-[2.5rem] shadow-2xl overflow-hidden min-h-screen sm:min-h-[820px] sm:max-h-[90vh] flex flex-col relative border border-slate-200">
+
+        <div id="toast" class="fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-50 auth-hidden bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-msg">Message</span>
+        </div>
+
+        <!-- ÉCRAN AUTHENTIFICATION -->
+        <div id="screen-auth" class="flex-1 flex flex-col justify-between p-6 bg-white z-40 overflow-y-auto no-scrollbar">
+            <div class="space-y-5 mt-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 bg-black rounded-xl flex items-center justify-center shadow-md">
+                        <span class="text-[#0b8a64] font-extrabold text-xl">N</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">NavaFX <span class="text-[#0b8a64]">Bot</span></h1>
+                        <p class="text-[11px] text-slate-500 font-medium">Trading Automatisé & Wallet Intégré</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                    <button type="button" id="tab-register" onclick="window.navaApp.switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">
+                        Créer un compte
+                    </button>
+                    <button type="button" id="tab-login" onclick="window.navaApp.switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500">
+                        Connexion
+                    </button>
+                </div>
+
+                <!-- INSCRIPTION -->
+                <form id="auth-form" onsubmit="return window.navaApp.handleRegister(event);" class="space-y-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Créer votre compte</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Wallet intégré (dépôt dès <strong>$2.00</strong> en USDT/BTC).</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Prénom</label>
+                            <input type="text" id="input-firstname" required placeholder="Ex: Moussa"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nom</label>
+                            <input type="text" id="input-lastname" required placeholder="Ex: Ouédraogo"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Adresse Gmail</label>
+                        <input type="email" id="input-email" required placeholder="exemple@gmail.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Numéro de téléphone</label>
+                        <input type="tel" id="input-phone" required placeholder="+226 70 00 00 00"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
+                        <input type="password" id="input-password" required minlength="4" placeholder="Au moins 4 caractères"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+
+                    <p id="register-error" class="auth-hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+                    <button type="submit" class="w-full bg-[#0b8a64] hover:bg-[#087353] text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm">
+                        Créer mon wallet & Entrer →
+                    </button>
+                </form>
+
+                <!-- CONNEXION -->
+                <form id="login-form" onsubmit="return window.navaApp.handleLogin(event);" class="auth-hidden space-y-3.5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Se connecter</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Entrez votre adresse Gmail et votre mot de passe.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Adresse Gmail</label>
+                        <input type="email" id="login-email" required placeholder="exemple@gmail.com"
+                            class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
+                        <input type="password" id="login-password" required placeholder="Votre mot de passe"
+                            class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+
+                    <p id="login-error" class="auth-hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm">
+                        Se connecter ↵
+                    </button>
+                </form>
+            </div>
+
+            <div class="text-center mt-5 pt-3 border-t border-slate-100">
+                <p class="text-[11px] text-slate-400">Inclus : Compte Démo virtuel de <strong class="text-slate-600">$10,000.00</strong> + Compte Réel (USDT & BTC dès $2).</p>
+            </div>
+        </div>
+
+        <!-- APPLICATION PRINCIPALE -->
+        <div id="app-main" class="auth-hidden flex-1 flex flex-col overflow-hidden">
+            <header class="px-4 py-3 flex items-center justify-between border-b border-slate-100 bg-white sticky top-0 z-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                        <span class="text-[#0b8a64] font-extrabold text-sm">N</span>
+                    </div>
+                    <span class="font-extrabold text-slate-900 text-base tracking-tight">NavaFX</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.navaApp.openWalletModal()" id="header-wallet-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-md">
+                        <span id="header-acc-badge" class="w-5 h-5 rounded-full border border-white/60 flex items-center justify-center text-[10px]">D</span>
+                        <span id="header-balance">$10,000.00</span>
+                        <span>▾</span>
+                    </button>
+                    <button type="button" onclick="window.navaApp.logoutUser()" class="px-2.5 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                        Sortir
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-slate-50/60">
+                <section id="view-dashboard" class="p-4 space-y-5">
+                    <div class="bg-[#0b8a64] text-white rounded-3xl p-5 shadow-lg">
+                        <p class="text-[10px] uppercase tracking-widest text-emerald-200 font-semibold">Bienvenue, <span id="user-greeting">Trader</span></p>
+                        <h2 class="text-xl font-extrabold leading-tight mt-1">Votre robot de trading est prêt.</h2>
+                        <p class="text-xs text-emerald-100 mt-1">Déposez dès <strong>$2.00</strong> en USDT ou BTC et lancez le bot.</p>
+                        <button type="button" onclick="window.navaApp.switchTab('bot')" class="mt-3 inline-flex items-center gap-1.5 bg-white text-[#0b8a64] px-4 py-2 rounded-full text-xs font-bold shadow">
+                            Lancer le Bot ↗
+                        </button>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-3xl p-4 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#0b8a64]">Tout est connecté</p>
+                            <h4 class="font-extrabold text-slate-900">Votre Wallet Intégré</h4>
+                            <p class="text-xs text-slate-500">Dépôt USDT / BTC min. $2.00</p>
+                            <button type="button" onclick="window.navaApp.openWalletModal()" class="text-xs font-bold text-[#0b8a64] pt-1">
+                                Ouvrir le wallet ↗
+                            </button>
+                        </div>
+                        <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-emerald-400 font-extrabold text-lg">⇄</div>
+                    </div>
+                </section>
+
+                <section id="view-bot" class="auth-hidden p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold tracking-wider uppercase text-[#0b8a64]">NAVA BOT</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="step-dot-1" class="w-6 h-6 rounded-full bg-[#0b8a64] text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <span id="step-dot-2" class="w-6 h-6 rounded-full bg-emerald-100 text-[#0b8a64] text-xs font-bold flex items-center justify-center">2</span>
+                            <span id="step-dot-3" class="w-6 h-6 rounded-full bg-emerald-100 text-[#0b8a64] text-xs font-bold flex items-center justify-center">3</span>
+                        </div>
+                    </div>
+
+                    <div id="bot-step-1" class="space-y-4">
+                        <h2 class="text-2xl font-extrabold text-slate-900">Choisissez votre marché</h2>
+                        <div class="grid grid-cols-2 gap-3" id="markets-grid"></div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Marché sélectionné</p>
+                                <p id="selected-market-label" class="font-extrabold text-slate-900 text-sm">XRP/USDT</p>
+                            </div>
+                            <button type="button" onclick="window.navaApp.goToBotStep(2)" class="bg-[#0b8a64] text-white font-bold px-5 py-2.5 rounded-full text-xs">
+                                Configurer →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="bot-step-2" class="auth-hidden space-y-4">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.navaApp.goToBotStep(1)" class="w-8 h-8 rounded-full bg-slate-100 font-bold">‹</button>
+                            <h2 class="text-xl font-extrabold text-slate-900">Personnalisez votre bot</h2>
+                        </div>
+                        <div class="bg-[#0b8a64] text-white rounded-3xl p-6 text-center space-y-4">
+                            <p class="text-[11px] uppercase tracking-widest text-emerald-200 font-semibold">Mise par position</p>
+                            <div class="flex items-center justify-center gap-6">
+                                <button type="button" onclick="window.navaApp.adjustStake(-1)" class="w-11 h-11 rounded-full border border-white/40 text-2xl">−</button>
+                                <span class="text-5xl font-extrabold">$<span id="stake-value">2</span></span>
+                                <button type="button" onclick="window.navaApp.adjustStake(1)" class="w-11 h-11 rounded-full border border-white/40 text-2xl">+</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="window.navaApp.launchBot()" class="w-full bg-[#0b8a64] text-white font-bold py-4 rounded-full shadow-lg text-base">
+                            Lancer Beginner · $<span id="launch-stake-amount">2.00</span> →
+                        </button>
+                    </div>
+
+                    <div id="bot-step-3" class="auth-hidden space-y-5 text-center">
+                        <div class="w-52 h-52 mx-auto rounded-full border-8 border-emerald-500/20 flex items-center justify-center bg-white bot-pulse">
+                            <div class="w-44 h-44 rounded-full border-4 border-[#0b8a64] flex flex-col items-center justify-center">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Session P&L</p>
+                                <p id="session-pnl" class="text-3xl font-extrabold text-[#0b8a64] mt-1">+$0.00</p>
+                                <p id="bot-status-text" class="text-[11px] text-slate-500 mt-1">Analyse...</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 bg-emerald-50 rounded-2xl p-3">
+                            <div><p id="stat-wins" class="text-lg font-extrabold text-[#0b8a64]">0</p><p class="text-[11px]">Gains</p></div>
+                            <div><p id="stat-losses" class="text-lg font-extrabold text-rose-500">0</p><p class="text-[11px]">Pertes</p></div>
+                            <div><p id="stat-positions" class="text-lg font-extrabold text-slate-800">0</p><p class="text-[11px]">Trades</p></div>
+                        </div>
+                        <button type="button" onclick="window.navaApp.stopBot()" class="w-full bg-rose-600 text-white font-bold py-4 rounded-full text-sm">
+                            ■ Arrêter le bot
+                        </button>
+                    </div>
+                </section>
+
+                <section id="view-algo" class="auth-hidden p-4 space-y-4">
+                    <h2 class="text-xl font-extrabold text-slate-900">Bots algorithmiques</h2>
+                    <div class="grid grid-cols-2 gap-3" id="algo-grid"></div>
+                </section>
+            </main>
+
+            <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-20">
+                <button type="button" onclick="window.navaApp.switchTab('dashboard')" id="nav-dashboard" class="text-[#0b8a64] px-3 py-1 rounded-xl bg-emerald-50 text-[10px] font-bold">Dashboard</button>
+                <button type="button" onclick="window.navaApp.switchTab('algo')" id="nav-algo" class="text-slate-400 px-3 py-1 rounded-xl text-[10px] font-bold">Algo</button>
+                <button type="button" onclick="window.navaApp.switchTab('bot')" id="nav-bot" class="w-12 h-12 -mt-6 rounded-full bg-[#0b8a64] text-white shadow-lg font-extrabold text-xs">BOT</button>
+                <button type="button" onclick="window.navaApp.openWalletModal()" class="text-slate-400 px-3 py-1 rounded-xl text-[10px] font-bold">Wallet</button>
+            </nav>
+        </div>
+
+        <!-- WALLET -->
+        <div id="wallet-modal" class="auth-hidden absolute inset-0 bg-black/50 z-50 flex items-end">
+            <div class="w-full bg-white rounded-t-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-extrabold text-slate-900">Choisir un compte</h3>
+                    <button type="button" onclick="window.navaApp.closeWalletModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+                </div>
+                <div onclick="window.navaApp.selectAccount('real')" class="border-2 border-slate-200 rounded-2xl p-4 space-y-2 cursor-pointer">
+                    <div class="flex justify-between"><p class="font-bold text-sm">Compte Réel</p><span id="badge-real" class="auth-hidden text-xs font-bold text-[#0b8a64]">● Actif</span></div>
+                    <p id="real-balance-text" class="text-3xl font-extrabold">$0.00</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="event.stopPropagation(); window.navaApp.simulateDeposit('USDT')" class="bg-[#0b8a64] text-white font-bold py-2 rounded-xl text-xs">+ Dépôt USDT ($2)</button>
+                        <button type="button" onclick="event.stopPropagation(); window.navaApp.simulateDeposit('BTC')" class="bg-amber-500 text-white font-bold py-2 rounded-xl text-xs">+ Dépôt BTC ($2)</button>
+                    </div>
+                </div>
+                <div onclick="window.navaApp.selectAccount('demo')" class="border-2 border-indigo-600 bg-indigo-50/30 rounded-2xl p-4 space-y-2 cursor-pointer">
+                    <div class="flex justify-between"><p class="font-bold text-sm">Compte Démo</p><span id="badge-demo" class="text-xs font-bold text-indigo-600">● Actif</span></div>
+                    <p id="demo-balance-text" class="text-3xl font-extrabold">$10,000.00</p>
+                    <button type="button" onclick="event.stopPropagation(); window.navaApp.resetDemoBalance()" class="w-full bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-xs">Réinitialiser démo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const USERS_KEY = 'navafx_users_v6';
+            const SESSION_KEY = 'navafx_session_v6';
+            let memUsers = {};
+            let memSession = null;
+
+            const state = {
+                user: null,
+                account: 'demo',
+                balances: { demo: 10000.00, real: 0.00 },
+                selectedMarket: 'XRP/USDT',
+                stake: 2,
+                botRunning: false,
+               
